@@ -40,6 +40,9 @@ and keep the rest.
 `Platform` reads only the operating system and the architecture, in the
 terms of Go's `GOOS` and `GOARCH`.
 
+`Classes`, `Kinds`, `Formats`, `OSes` and `Arches` list every value an
+answer may have, to offer them in a menu or check what a user typed.
+
 ## The names behind the rules
 
 [`testdata/names.tsv`](testdata/names.tsv) has the names of the files of
