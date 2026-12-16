@@ -43,6 +43,30 @@ terms of Go's `GOOS` and `GOARCH`.
 `Classes`, `Kinds`, `Formats`, `OSes` and `Arches` list every value an
 answer may have, to offer them in a menu or check what a user typed.
 
+## Select
+
+A `Selector` picks files by what they are and by their name:
+
+```golang
+packages := &whatsit.Selector{
+	Kinds:   []whatsit.Kind{whatsit.KindPackage},
+	OSes:    []string{"linux"},
+	Arches:  []string{"x86_64", "arm64"},
+	Exclude: []string{"*-nightly*"},
+}
+name := "bat_0.26.0_amd64.deb"
+ok, err := packages.Match(name, whatsit.Classify(name)) // true
+```
+
+Every field that is set must admit the file, and any of its values will do.
+Systems, architectures and formats go by any of their names: `macos` is
+`darwin`, `x86_64` is `amd64`, `tgz` is `tar.gz`. A value that does not
+exist is an error, not an empty result.
+
+Many names do not say a platform: `composer.phar` is not picked by
+`linux`. Add `whatsit.Unspecified` to pick those too. A macOS universal
+binary is picked by `universal`, not by `arm64`.
+
 ## The names behind the rules
 
 [`testdata/names.tsv`](testdata/names.tsv) has the names of the files of
