@@ -61,10 +61,18 @@ func TestClassify(t *testing.T) {
 		"":                     {Class: Unknown, Kind: KindUnknown},
 
 		// Other ways of naming an artifact.
-		"dist/checksums.txt":                                    {Class: NotSoftware, Kind: KindChecksum, Format: "txt"},
-		"ghcr.io/acme/widgets:v1.2":                             {Class: Software, Kind: KindContainerImage},
-		"localhost:5000/widgets:latest":                         {Class: Software, Kind: KindContainerImage},
-		"widgets@sha256:0123":                                   {Class: Software, Kind: KindContainerImage},
+		"dist/checksums.txt":            {Class: NotSoftware, Kind: KindChecksum, Format: "txt"},
+		"ghcr.io/acme/widgets:v1.2":     {Class: Software, Kind: KindContainerImage},
+		"localhost:5000/widgets:latest": {Class: Software, Kind: KindContainerImage},
+		"widgets@sha256:0123":           {Class: Software, Kind: KindContainerImage},
+		// A repository alone, as provenance names an image, is one under
+		// a known registry; elsewhere it could be a file's path.
+		"us-docker.pkg.dev/acme-builds/images/widgets":          {Class: Software, Kind: KindContainerImage},
+		"ghcr.io/acme/widgets":                                  {Class: Software, Kind: KindContainerImage},
+		"123456789012.dkr.ecr.us-east-1.amazonaws.com/widgets":  {Class: Software, Kind: KindContainerImage},
+		"s3.amazonaws.com/acme/widgets":                         {Class: Unknown, Kind: KindUnknown},
+		"example.com/downloads/widgets":                         {Class: Unknown, Kind: KindUnknown},
+		"github.com/acme/widgets":                               {Class: Unknown, Kind: KindUnknown},
 		"pkg:oci/widgets@sha256%3Aabc":                          {Class: Software, Kind: KindContainerImage},
 		"pkg:npm/%40acme/widgets@1.0":                           {Class: Software, Kind: KindPackage},
 		"pkg:github/acme/widgets@v1#widgets_linux_arm64.tar.gz": {Class: Software, Kind: KindArchive, Format: "tar.gz", OS: "linux", Arch: "arm64"},

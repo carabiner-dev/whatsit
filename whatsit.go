@@ -155,11 +155,52 @@ func fromPurl(purl string) (file string, answer Answer, ok bool) {
 // a repository and ends in a tag.
 var imagePattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9.-]*(?::\d+)?(?:/[a-z0-9][a-z0-9._-]*)+:[a-zA-Z0-9_][a-zA-Z0-9._-]*$`)
 
+// repositoryPattern is an image's repository with neither a tag nor a
+// digest: a host and a path under it. Provenance names an image so, with
+// the digest beside the name.
+var repositoryPattern = regexp.MustCompile(`^([a-zA-Z0-9][a-zA-Z0-9.-]*)(?::\d+)?(?:/[a-z0-9][a-z0-9._-]*)+$`)
+
+// registries are the hosts that serve container images and nothing a
+// path under them could be taken for. A dot leads the ones that are a
+// suffix: every host under it is a registry.
+var registries = []string{
+	"docker.io", "ghcr.io", "gcr.io", ".gcr.io", ".pkg.dev", "quay.io",
+	"registry.k8s.io", "mcr.microsoft.com", ".azurecr.io", "public.ecr.aws",
+	".amazonaws.com", "cgr.dev", "registry.gitlab.com", "nvcr.io",
+}
+
 func isImageReference(name string) bool {
 	if strings.Contains(name, "@sha256:") {
 		return true
 	}
-	return imagePattern.MatchString(name)
+	if imagePattern.MatchString(name) {
+		return true
+	}
+	// A path with no tag is an image only under a host known to be a
+	// registry: any other could as well be a file's path.
+	m := repositoryPattern.FindStringSubmatch(name)
+	return len(m) == 2 && isRegistry(strings.ToLower(m[1]))
+}
+
+// isRegistry says if a host is known to serve container images. Of the
+// hosts under amazonaws.com only the registries count (ECR).
+func isRegistry(host string) bool {
+	for _, r := range registries {
+		if !strings.HasPrefix(r, ".") {
+			if host == r {
+				return true
+			}
+			continue
+		}
+		if !strings.HasSuffix(host, r) {
+			continue
+		}
+		if r == ".amazonaws.com" && !strings.Contains(host, ".ecr.") {
+			continue
+		}
+		return true
+	}
+	return false
 }
 
 // hashName is how a name says the algorithm of a checksum.
